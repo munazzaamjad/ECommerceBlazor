@@ -1,0 +1,69 @@
+@page "/"
+@using ECommerceBlazor.Models
+@using ECommerceBlazor.Services
+@inject ProductService ProductService
+@inject NavigationManager NavigationManager
+
+<PageTitle>NexShop — Home</PageTitle>
+
+<!-- Hero Banner -->
+<div class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content text-center">
+        <p class="hero-tagline">Curated for the Discerning Buyer</p>
+        <h1 class="hero-title">Discover Premium Products</h1>
+        <p class="hero-subtitle">Explore our hand-picked collection of top-tier electronics, gadgets, and lifestyle products.</p>
+        <a href="#products" class="btn btn-hero">
+            <i class="bi bi-arrow-down-circle me-2"></i>Shop Now
+        </a>
+    </div>
+</div>
+
+<!-- Products Section -->
+<section id="products" class="products-section">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <span class="section-label">Our Collection</span>
+            <h2 class="section-title">Featured Products</h2>
+            <div class="section-divider"></div>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var product in products)
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                    <div class="product-card card h-100">
+                        <div class="product-img-wrapper">
+                            <img src="@product.ImageUrl" class="product-img" alt="@product.Name" />
+                            <span class="product-badge">@product.Category</span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="product-name">@product.Name</h5>
+                            <p class="product-desc text-muted flex-grow-1">@product.Description</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span class="product-price">Rs. @product.Price.ToString("N0")</span>
+                                <button class="btn btn-order-now" @onclick="() => OrderNow(product.Id)">
+                                    <i class="bi bi-cart-plus me-1"></i> Order Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private List<Product> products = new();
+
+    protected override void OnInitialized()
+    {
+        products = ProductService.GetProducts();
+    }
+
+    private void OrderNow(int productId)
+    {
+        NavigationManager.NavigateTo($"/order/{productId}");
+    }
+}

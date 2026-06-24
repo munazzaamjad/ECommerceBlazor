@@ -1,0 +1,114 @@
+@page "/orders"
+@using ECommerceBlazor.Models
+@using ECommerceBlazor.Services
+@inject OrderService OrderService
+@inject NavigationManager NavigationManager
+
+<PageTitle>NexShop — Order Confirmation</PageTitle>
+
+<div class="confirmed-page">
+    <div class="container py-5">
+        <div class="section-header text-center mb-5">
+            <span class="section-label">Your Purchase</span>
+            <h2 class="section-title">Order Summary</h2>
+            <div class="section-divider"></div>
+        </div>
+
+        @{
+            var order = OrderService.GetLastOrder();
+        }
+
+        @if (order is null)
+        {
+            <div class="empty-orders text-center py-5">
+                <i class="bi bi-bag-x" style="font-size:5rem; color: var(--accent);"></i>
+                <h3 class="mt-4">No orders placed yet.</h3>
+                <p class="text-muted">Browse our products and place your first order!</p>
+                <button class="btn btn-place-order mt-3" @onclick='() => NavigationManager.NavigateTo("/")'>
+                    <i class="bi bi-shop me-2"></i>Start Shopping
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="row justify-content-center">
+                <div class="col-lg-7">
+                    <div class="order-summary-card">
+                        <div class="order-summary-header">
+                            <div>
+                                <span class="order-id-label">Order ID</span>
+                                <span class="order-id">#ORD-@order.Id.ToString("D4")</span>
+                            </div>
+                            <div class="order-date">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                @order.OrderDate.ToString("dd MMM yyyy, hh:mm tt")
+                            </div>
+                        </div>
+
+                        <div class="order-summary-body">
+                            <div class="summary-section">
+                                <h6 class="summary-section-title"><i class="bi bi-box-seam me-2"></i>Product Details</h6>
+                                <div class="summary-row">
+                                    <div class="summary-product-info">
+                                        @if (order.Product?.ImageUrl is not null)
+                                        {
+                                            <img src="@order.Product.ImageUrl" alt="@order.Product?.Name" class="summary-product-img" />
+                                        }
+                                        <div>
+                                            <span class="summary-product-name">@order.Product?.Name</span>
+                                            <span class="summary-product-cat">@order.Product?.Category</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="summary-grid mt-3">
+                                    <div class="summary-item">
+                                        <span class="si-label">Unit Price</span>
+                                        <span class="si-value">Rs. @order.Product?.Price.ToString("N0")</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span class="si-label">Quantity</span>
+                                        <span class="si-value">@order.Quantity pcs</span>
+                                    </div>
+                                    <div class="summary-item total-item">
+                                        <span class="si-label">Total Amount</span>
+                                        <span class="si-value total-price">Rs. @order.TotalPrice.ToString("N0")</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="summary-divider" />
+
+                            <div class="summary-section">
+                                <h6 class="summary-section-title"><i class="bi bi-person-lines-fill me-2"></i>Customer Details</h6>
+                                <div class="summary-grid">
+                                    <div class="summary-item">
+                                        <span class="si-label"><i class="bi bi-person me-1"></i>Name</span>
+                                        <span class="si-value">@order.CustomerName</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span class="si-label"><i class="bi bi-telephone me-1"></i>Contact</span>
+                                        <span class="si-value">@order.ContactNumber</span>
+                                    </div>
+                                    <div class="summary-item full-width">
+                                        <span class="si-label"><i class="bi bi-geo-alt me-1"></i>Address</span>
+                                        <span class="si-value">@order.Address</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order-summary-footer text-center">
+                            <p class="delivery-note">
+                                <i class="bi bi-truck me-2"></i>
+                                Estimated delivery: <strong>3–5 business days</strong>
+                            </p>
+                            <button class="btn btn-back-home-confirmed" @onclick='() => NavigationManager.NavigateTo("/")'>
+                                <i class="bi bi-house me-2"></i>Back to Home
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
